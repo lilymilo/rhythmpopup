@@ -286,6 +286,31 @@ function App() {
   const canvasRef = useRef(null);
   const talkTimeoutRef = useRef(null);
   const expressionTimeoutRef = useRef(null);
+  const miiRef = useRef(null);
+  const recordPlayerRef = useRef(null);
+  const consoleRef = useRef(null);
+  const playlistRef = useRef(playlist);
+
+  useEffect(() => {
+    playlistRef.current = playlist;
+  }, [playlist]);
+
+  // Clean up AudioContext and revoke all Blob URLs on unmount to prevent memory leaks in RAM
+  useEffect(() => {
+    return () => {
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close().catch(err => console.warn("Failed to close audio context:", err));
+      }
+      if (animationFrameIdRef.current) {
+        cancelAnimationFrame(animationFrameIdRef.current);
+      }
+      if (playlistRef.current) {
+        playlistRef.current.forEach(track => {
+          if (track.url) URL.revokeObjectURL(track.url);
+        });
+      }
+    };
+  }, []);
 
   // Function to make host speak (declared early to avoid hoisting issues)
   const speak = (text) => {
